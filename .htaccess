@@ -1,0 +1,72 @@
+# ==========================================================================
+# SerendiPath — Apache / LiteSpeed configuration (Serverbyte cPanel hosting)
+# Upload this file together with the site to public_html/.
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # --- Always use HTTPS and the bare domain (no www) ---
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://serendipathtravel.com%{REQUEST_URI} [L,R=301]
+
+  # --- Old WordPress page links -> new pages (keeps Google & bookmarks working) ---
+  RewriteCond %{QUERY_STRING} (^|&)page_id=10(&|$)
+  RewriteRule ^(index\.php)?$ /? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)page_id=93(&|$)
+  RewriteRule ^(index\.php)?$ /destinations.html? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)page_id=97(&|$)
+  RewriteRule ^(index\.php)?$ /experiences.html? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)page_id=99(&|$)
+  RewriteRule ^(index\.php)?$ /about.html? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)page_id=21(&|$)
+  RewriteRule ^(index\.php)?$ /guest-stories.html? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)page_id=355(&|$)
+  RewriteRule ^(index\.php)?$ /contact.html? [R=301,L]
+  # Old feeds, single post and WordPress endpoints -> home
+  RewriteCond %{QUERY_STRING} (^|&)(feed|p|rest_route)= [NC]
+  RewriteRule ^(index\.php)?$ /? [R=301,L]
+  RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|wp-json|feed|comments)(/.*)?$ / [R=301,L,NC]
+
+  # --- Short URLs also work: /destinations serves destinations.html ---
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+# --- Compression ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/plain
+</IfModule>
+
+# --- Browser caching ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 week"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 1 year"
+</IfModule>
+
+# --- Security headers ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Keep repository files private if the whole repo is uploaded
+<FilesMatch "^(README\.md|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
