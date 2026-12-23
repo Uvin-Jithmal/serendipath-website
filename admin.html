@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | SerendiPath</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src https://api.github.com; frame-src 'self' about:; form-action 'none'">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main class="login" id="login">
+    <form class="login-card" id="login-form">
+      <img src="images/brand/serendipath-logo.png" alt="" width="72" height="73">
+      <h1>Edit your website</h1>
+      <p>Paste your access key to sign in. The key lets this page save changes to your website's GitHub repository.</p>
+      <label for="token">Access key</label>
+      <input id="token" type="password" autocomplete="current-password" spellcheck="false" placeholder="github_pat_…" required>
+      <label class="tick"><input id="remember" type="checkbox"> Keep me signed in on this computer</label>
+      <button class="primary" type="submit">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+      <details>
+        <summary>How do I get an access key?</summary>
+        <ol>
+          <li>Signed in to GitHub as the website's owner, open <a id="key-link" target="_blank" rel="noopener">Create an access key</a>.</li>
+          <li>Under <b>Expiration</b>, choose how long the key should work.</li>
+          <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b id="repo-name"></b>.</li>
+          <li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>.</li>
+          <li>Press <b>Generate token</b>, copy the key and paste it here.</li>
+        </ol>
+        <p>Treat the key like a password. Anyone who has it can change your website. You can delete it on GitHub at any time.</p>
+      </details>
+    </form>
+  </main>
+
+  <div class="app" id="app" hidden>
+    <header class="bar">
+      <strong class="bar-name">SerendiPath admin</strong>
+      <label class="sr" for="page">Page to edit</label>
+      <select id="page"></select>
+      <span class="state" id="state" role="status"></span>
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="toggle-preview" class="narrow-only">Preview</button>
+      <button type="button" id="publish" class="primary" disabled>Publish changes</button>
+      <button type="button" id="sign-out">Sign out</button>
+    </header>
+    <div class="notice" id="notice" role="alert" hidden></div>
+    <div class="work">
+      <section class="form" id="form" aria-label="Page content"></section>
+      <section class="preview" aria-label="Preview">
+        <iframe id="preview" title="Page preview" sandbox="allow-same-origin"></iframe>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="picker">
+    <header><h2>Choose a photo</h2><button type="button" id="picker-close">Close</button></header>
+    <div class="picker-grid" id="picker-grid"></div>
+  </dialog>
+  <input type="file" id="file" hidden>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

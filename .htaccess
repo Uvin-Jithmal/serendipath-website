@@ -57,6 +57,14 @@ ErrorDocument 404 /404.html
   ExpiresByType image/x-icon "access plus 1 year"
 </IfModule>
 
+# --- The admin page must always be the latest version ---
+<IfModule mod_headers.c>
+  <FilesMatch "^admin\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>
+
 # --- Security headers ---
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
