@@ -2,14 +2,10 @@
    SerendiPath — site scripts (no libraries needed)
    ========================================================================== */
 
-/* ----- Site settings: edit these in one place ----- */
-const SITE = {
-  whatsappNumber: "94714452300",          // international format, digits only
-  email: "dulanrangavp@gmail.com",
-  // Add your page links here to show the icons in the footer (leave "" to hide)
-  facebook: "",
-  instagram: ""
-};
+/* Contact details come from the footer of the page, so they only live in one place.
+   Change them on the admin page (admin.html), which updates every page at once. */
+const footerLink = start => document.querySelector(`.site-footer a[href^="${start}"]`)?.getAttribute("href").slice(start.length).split("?")[0] || "";
+const SITE = { whatsappNumber: footerLink("https://wa.me/"), email: footerLink("mailto:") };
 
 document.documentElement.classList.remove("no-js");
 
@@ -191,9 +187,12 @@ $$("form[data-compose]").forEach(form => {
         "",
         `Name: ${val("name")}`,
         `Email: ${val("email")}`,
+        `Country: ${val("country")}`,
+        `Phone: ${val("phone") || "Not given"}`,
         `Approximate dates: ${val("dates") || "Not decided yet"}`,
         `Group size: ${val("group") || "Not decided yet"}`,
-        `Destination of interest: ${val("destination") || "Not sure yet"}`,
+        `Destinations of interest: ${data.getAll("destination").join(", ") || "Not sure yet"}`,
+        ...(val("plan") ? ["", "My custom expedition:", val("plan")] : []),
         "",
         "What I'd most like to see:",
         val("message") || "-"
@@ -222,13 +221,21 @@ $$("form[data-compose]").forEach(form => {
   });
 });
 
-/* Pre-select a destination when arriving from an "Enquire" button: contact.html?trip=Sinharaja... */
+/* Destination choices: "Custom Nature Expeditions" opens an extra box for the visitor's own plan.
+   Arriving from an "Enquire" button (contact.html?trip=...) ticks that journey. */
 (() => {
-  const select = $("select[name='destination']");
+  const boxes = $$("input[name='destination']");
+  if (!boxes.length) return;
   const trip = new URLSearchParams(location.search).get("trip");
-  if (!select || !trip) return;
-  const match = $$("option", select).find(o => o.value.toLowerCase() === trip.toLowerCase());
-  if (match) select.value = match.value;
+  const match = trip && boxes.find(b => b.value.toLowerCase() === trip.toLowerCase());
+  if (match) match.checked = true;
+
+  const custom = boxes.find(b => b.hasAttribute("data-custom"));
+  const plan = $("#custom-plan");
+  if (!custom || !plan) return;
+  const update = () => { plan.hidden = !custom.checked; $("textarea", plan).disabled = !custom.checked; };
+  custom.addEventListener("change", update);
+  update();
 })();
 
 /* Quick "Ask on WhatsApp" links that carry a ready message */
@@ -237,11 +244,5 @@ $$("[data-wa]").forEach(a => {
   a.target = "_blank"; a.rel = "noopener";
 });
 
-/* ----- Footer: optional social links + year ----- */
-(() => {
-  $$("[data-social]").forEach(a => {
-    const url = SITE[a.dataset.social];
-    if (url) { a.href = url; a.hidden = false; } else { a.hidden = true; }
-  });
-  $$("[data-year]").forEach(el => (el.textContent = new Date().getFullYear()));
-})();
+/* ----- Footer year ----- */
+$$("[data-year]").forEach(el => (el.textContent = new Date().getFullYear()));

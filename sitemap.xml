@@ -4,6 +4,7 @@
   <url><loc>https://serendipathtravel.com/destinations.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://serendipathtravel.com/experiences.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://serendipathtravel.com/about.html</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://serendipathtravel.com/tour-reports.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://serendipathtravel.com/guest-stories.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://serendipathtravel.com/contact.html</loc><changefreq>yearly</changefreq><priority>0.8</priority></url>
   <url><loc>https://serendipathtravel.com/credits.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
